@@ -1,0 +1,482 @@
+<meta charset="UTF-8">
+<title>BlazeVFX — Gaming Video Editor</title>
+<meta name="description" content="BlazeVFX — Gaming video editing portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1c1c1c;
+    --bg-raise:#262626;
+    --line:#3a3a3a;
+    --shadow:rgba(0,0,0,0.55);
+    --text:#f2f0eb;
+    --text-dim:rgba(242,240,235,0.62);
+    --accent:#ff3b3b;
+    --accent-dim:rgba(255,59,59,0.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;background:var(--bg);}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.mono{font-family:'Space Grotesk',system-ui,sans-serif;}
+  .stat{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  img,video{max-width:100%;display:block;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,48px);}
+
+  /* clipped-corner utility -> techy/blocky nod without literal Minecraft blocks */
+  .clip{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));}
+  .clip-sm{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));}
+
+  /* ---------- Side nav (added post-intake, per editor request) ---------- */
+  .side-nav{
+    position:fixed;top:50%;left:22px;transform:translateY(-50%);z-index:50;
+    display:flex;flex-direction:column;align-items:stretch;gap:18px;
+    width:90px;padding:20px 0;
+    background:rgba(10,10,10,0.75);
+    border:1px solid var(--line);
+  }
+  .side-nav-logo{align-self:center;padding:0 18px;}
+  .side-nav-logo img{width:42px;height:42px;border-radius:8px;box-shadow:0 0 0 2px var(--accent);display:block;}
+  .side-nav-divider{height:1px;background:var(--line);margin:0 18px;}
+  .side-nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    margin:0 10px;padding:10px 6px;color:var(--text-dim);
+    transition:color .15s ease,background .15s ease;
+  }
+  .side-nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;}
+  .side-nav-item span{font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;}
+  .side-nav-item:hover{color:var(--accent);}
+  .side-nav-item:hover svg{filter:drop-shadow(0 0 4px rgba(255,59,59,0.65));}
+  .side-nav-item.active{background:var(--accent);color:#0a0000;}
+  @media (max-width:760px){ .side-nav{display:none;} }
+
+  /* ---------- Brand mark (no nav, per intake) ---------- */
+  .brand{display:flex;justify-content:center;margin-bottom:28px;}
+  .brand-inner{
+    display:flex;align-items:center;gap:14px;
+  }
+  .brand-inner img{width:84px;height:84px;border-radius:14px;box-shadow:0 0 0 2px var(--accent),0 10px 22px rgba(0,0,0,0.55);}
+  .brand-inner span{font-weight:700;font-size:1.8rem;letter-spacing:0.02em;}
+
+  /* ---------- CTA button ---------- */
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--accent);color:#0a0000;
+    font-weight:700;font-size:0.95rem;letter-spacing:0.01em;
+    padding:15px 28px;
+    border:1px solid var(--accent);
+    transition:transform .15s ease,background .15s ease,color .15s ease,box-shadow .15s ease;
+    cursor:pointer;
+  }
+  .cta:hover{background:transparent;color:var(--accent);transform:translateY(-2px);box-shadow:0 0 20px 2px rgba(255,59,59,0.45);}
+  .cta::after{content:'→';transition:transform .15s ease;}
+  .cta:hover::after{transform:translateX(3px);}
+  .cta-row{display:flex;justify-content:center;padding:56px 0;}
+  .cta-row.tight{padding:28px 0 64px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;
+    padding:60px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.4;z-index:0;}
+  .hero-scrim{
+    position:absolute;inset:0;z-index:1;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 35%, rgba(0,0,0,0.85) 100%),
+      repeating-linear-gradient(90deg, rgba(242,240,235,0.035) 0 1px, transparent 1px 64px);
+  }
+  .hero-content{position:relative;z-index:2;max-width:760px;}
+  .hero h1{
+    font-size:clamp(2.3rem,5.4vw,4rem);
+    font-weight:700;line-height:1.08;letter-spacing:-0.01em;margin-bottom:20px;
+  }
+  .hero h1 em{color:var(--accent);font-style:normal;}
+  .hero p{color:var(--text-dim);font-size:clamp(1rem,1.6vw,1.15rem);max-width:560px;margin:0 auto 34px;}
+  .scroll-hint{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    color:var(--text-dim);font-size:0.78rem;letter-spacing:0.16em;text-transform:uppercase;
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  .scroll-flame{width:22px;height:30px;display:flex;align-items:center;justify-content:center;transform-origin:50% 100%;animation:flicker 1.4s ease-in-out infinite;}
+  .scroll-flame svg{width:100%;height:100%;fill:var(--accent);filter:drop-shadow(0 0 8px rgba(255,59,59,0.75)) drop-shadow(0 0 3px rgba(255,59,59,0.9));}
+  @keyframes flicker{
+    0%,100%{transform:scale(1,1) skewX(0deg);opacity:0.88;}
+    20%{transform:scale(0.9,1.08) skewX(-3deg);opacity:1;}
+    45%{transform:scale(1.06,0.92) skewX(2deg);opacity:0.78;}
+    70%{transform:scale(0.95,1.05) skewX(-2deg);opacity:0.95;}
+  }
+  @keyframes bob{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,8px);}}
+
+  /* ---------- Section heading ---------- */
+  .section-head{display:flex;align-items:center;gap:14px;margin:0 0 40px;}
+  .section-head .sq{width:8px;height:8px;background:var(--accent);animation:ember-glow 2.6s ease-in-out infinite;}
+  @keyframes ember-glow{
+    0%,100%{box-shadow:0 0 0 0 rgba(255,59,59,0.55);}
+    50%{box-shadow:0 0 9px 2px rgba(255,59,59,0.55);}
+  }
+  .section-head h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:700;}
+  section{padding:88px 0;}
+
+  /* ---------- Social proof strip ---------- */
+  .proof{padding:40px 0 20px;}
+  #work{padding-top:32px;}
+  .proof-label{
+    text-align:center;color:var(--text-dim);font-size:0.75rem;letter-spacing:0.16em;
+    text-transform:uppercase;margin-bottom:32px;
+  }
+  .proof-row{display:flex;justify-content:center;flex-wrap:wrap;gap:72px;}
+  .proof-item{display:flex;align-items:center;gap:14px;}
+  .proof-item img{width:60px;height:60px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--line);}
+  .proof-item .name{font-weight:600;font-size:1.1rem;}
+  .proof-item .subs{color:var(--accent);font-size:0.85rem;}
+
+  /* ---------- Case studies ---------- */
+  .portfolio-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-bottom:28px;}
+  .card-wrap{transition:transform .25s ease,filter .25s ease;}
+  .card-wrap:hover{transform:scale(1.04);filter:drop-shadow(0 16px 30px var(--shadow));z-index:2;position:relative;}
+  .card{
+    background:var(--bg-raise);border:1px solid var(--line);overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+
+  .thumb{position:relative;aspect-ratio:16/9;background-size:cover;background-position:center;cursor:pointer;background-color:#111;}
+  .thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .play-btn{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:56px;height:56px;background:rgba(0,0,0,0.55);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;transition:background .15s ease;
+  }
+  .thumb:hover .play-btn{background:var(--accent);border-color:var(--accent);}
+  .play-btn::before{content:'';border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--text);margin-left:4px;}
+  .thumb:hover .play-btn::before{border-color:transparent transparent transparent #0a0000;}
+
+  .thumb-video{position:relative;aspect-ratio:16/9;background:#0a0a0a;}
+  .thumb-video video{width:100%;height:100%;object-fit:cover;display:block;}
+
+  .card-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .card-body h3{font-size:1rem;font-weight:600;line-height:1.3;}
+  .meta{color:var(--text-dim);font-size:0.82rem;}
+  .meta .stat{color:var(--accent);font-weight:700;}
+  .meta .dot{opacity:0.5;margin:0 6px;}
+
+  @media (max-width:700px){ .portfolio-grid{grid-template-columns:1fr;} }
+
+  /* ---------- Testimonials ---------- */
+  .testimonials{background:var(--bg-raise);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .quote-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .quote-wrap{height:100%;transition:transform .25s ease,filter .25s ease;}
+  .quote-wrap:hover{transform:scale(1.04);filter:drop-shadow(0 16px 30px var(--shadow));z-index:2;position:relative;}
+  .quote{
+    background:var(--accent);color:#1a0000;padding:30px 28px;position:relative;
+    height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .quote p{font-size:1.15rem;font-weight:600;line-height:1.4;margin-bottom:16px;}
+  .quote span{font-family:'JetBrains Mono',monospace;font-size:0.82rem;opacity:0.75;}
+
+  /* ---------- Footer ---------- */
+  footer{padding:80px 0 50px;text-align:center;}
+  footer .footer-heading{font-size:clamp(1.6rem,3.2vw,2.2rem);font-weight:700;margin-bottom:40px;}
+  footer .footer-row{display:flex;flex-direction:column;align-items:center;gap:24px;margin-bottom:26px;}
+  footer .brand-inner img{width:104px;height:104px;border-radius:16px;box-shadow:0 0 0 3px var(--accent),0 14px 28px rgba(0,0,0,0.65);}
+  footer .links{display:flex;justify-content:center;align-items:center;gap:18px;margin:30px 0;position:relative;}
+  footer .fine{color:var(--text-dim);font-size:0.78rem;margin-top:36px;}
+
+  .icon-btn{
+    width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);background:var(--bg-raise);cursor:pointer;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .icon-btn:hover{border-color:var(--accent);background:rgba(255,59,59,0.1);box-shadow:0 0 12px 1px rgba(255,59,59,0.35);}
+  .icon-btn img{width:18px;height:18px;object-fit:contain;}
+  .icon-btn svg{width:20px;height:20px;stroke:var(--text);fill:none;}
+  .icon-btn:hover svg{stroke:var(--accent);}
+  .copy-toast{
+    position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);
+    font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.03em;
+    color:var(--accent);opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap;
+  }
+  .copy-toast.show{opacity:1;}
+
+  @media (max-width:760px){
+    .quote-row{grid-template-columns:1fr;}
+    footer .footer-row{justify-content:center;}
+    .proof-row{flex-direction:column;align-items:center;gap:28px;}
+  }
+</style>
+
+<nav class="side-nav">
+  <a href="#hero" class="side-nav-logo" aria-label="Home">
+    <img src="VFXBlaze1.png" alt="BlazeVFX logo">
+  </a>
+  <div class="side-nav-divider"></div>
+  <a href="#hero" class="side-nav-item">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"></path><path d="M5 10v9h14v-9"></path></svg>
+    <span>Home</span>
+  </a>
+  <a href="#proof" class="side-nav-item">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7-5.4-4.7 7.1-.6z"></path></svg>
+    <span>Trusted</span>
+  </a>
+  <a href="#work" class="side-nav-item">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M10 9l5 3-5 3z"></path></svg>
+    <span>Work</span>
+  </a>
+  <a href="#testimonials" class="side-nav-item">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11c0-2.8 2.2-5 5-5M7 11v5h5v-5M17 11c0-2.8 2.2-5 5-5v0M17 11v5h5v-5"></path></svg>
+    <span>Reviews</span>
+  </a>
+  <a href="#contact" class="side-nav-item">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+    <span>Contact</span>
+  </a>
+</nav>
+
+<section class="hero" id="hero">
+  <video class="hero-bg" autoplay muted loop playsinline id="heroVideo">
+    <source src="portfoliovid.mp4" type="video/mp4">
+  </video>
+  <div class="hero-scrim"></div>
+  <div class="hero-content">
+    <div class="brand">
+      <div class="brand-inner">
+        <img src="VFXBlaze1.png" alt="BlazeVFX logo">
+        <span>BlazeVFX</span>
+      </div>
+    </div>
+    <h1>From raw footage to <em>results</em>. Every time.</h1>
+    <a class="cta" href="https://x.com/Blaze_VFX_" target="_blank" rel="noopener">Work With Me!</a>
+  </div>
+  <div class="scroll-hint">
+    <span class="scroll-label">Scroll</span>
+    <span class="scroll-flame" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.176 7.547 7.547 0 01-1.705-1.715.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133.998a5.24 5.24 0 01-.31-1.821c0-1.451.386-2.812 1.063-3.986a4.106 4.106 0 002.567 1.605c.507.104.987.418 1.29.886.354.545.557 1.196.557 1.867a3.79 3.79 0 01-.052.577 3.75 3.75 0 01-.007 1.046h.072z" clip-rule="evenodd"></path></svg>
+    </span>
+  </div>
+</section>
+
+<section class="proof" id="proof">
+  <div class="wrap">
+    <div class="proof-label">Trusted by</div>
+    <div class="proof-row">
+      <a class="proof-item" href="https://www.youtube.com/@itsEyrie" target="_blank" rel="noopener">
+        <img src="ItsEyrie.jpg" alt="itsEyrie avatar">
+        <div><div class="name">itsEyrie</div><div class="subs">21.4K subscribers</div></div>
+      </a>
+      <a class="proof-item" href="https://www.youtube.com/@ElementX" target="_blank" rel="noopener">
+        <img src="ElementX.jpg" alt="ElementX avatar">
+        <div><div class="name">ElementX</div><div class="subs">996K subscribers</div></div>
+      </a>
+      <a class="proof-item" href="https://www.youtube.com/@Sirud" target="_blank" rel="noopener">
+        <img src="Sirud.jpg" alt="Sirud avatar">
+        <div><div class="name">Sirud</div><div class="subs">727K subscribers</div></div>
+      </a>
+      <a class="proof-item" href="https://www.youtube.com/@hiagain_real" target="_blank" rel="noopener">
+        <img src="HiAgain.jpg" alt="HiAgain avatar">
+        <div><div class="name">HiAgain</div><div class="subs">1.1K subscribers</div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="section-head"><div class="sq"></div><h2>Portfolio Highlights</h2></div>
+
+    <div class="portfolio-grid">
+      <div class="card-wrap">
+        <div class="card clip-sm">
+          <div class="thumb" data-embed="youtube" data-id="vthYV3gyXzo" style="background-image:url(https://i.ytimg.com/vi/vthYV3gyXzo/hqdefault.jpg)">
+            <div class="play-btn"></div>
+          </div>
+          <div class="card-body">
+            <h3>So... I changed how the AIR works in Minecraft</h3>
+            <div class="meta">ElementX<span class="dot">·</span><span class="stat">614K views</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card clip-sm">
+          <div class="thumb" data-embed="youtube" data-id="Lf1sBg4EhE8" style="background-image:url(https://i.ytimg.com/vi/Lf1sBg4EhE8/hqdefault.jpg)">
+            <div class="play-btn"></div>
+          </div>
+          <div class="card-body">
+            <h3>I added STUPID enchantments to Minecraft</h3>
+            <div class="meta">ElementX<span class="dot">·</span><span class="stat">438K views</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card clip-sm">
+          <div class="thumb" data-embed="youtube" data-id="FXEmFm_Jabw" style="background-image:url(https://i.ytimg.com/vi/FXEmFm_Jabw/hqdefault.jpg)">
+            <div class="play-btn"></div>
+          </div>
+          <div class="card-body">
+            <h3>I played Cobblemon 1.6 EARLY!!!</h3>
+            <div class="meta">itsEyrie<span class="dot">·</span>Best performing of his last 10 videos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card clip-sm">
+          <div class="thumb" data-embed="youtube" data-id="80P_VN3aD9g" style="background-image:url(https://i.ytimg.com/vi/80P_VN3aD9g/hqdefault.jpg)">
+            <div class="play-btn"></div>
+          </div>
+          <div class="card-body">
+            <h3>Is Minecraft Dead?</h3>
+            <div class="meta">HiAgain</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card clip-sm">
+          <div class="thumb-video">
+            <video controls preload="metadata">
+              <source src="reddoons re-edit.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Concept Animations for Reddoons</h3>
+            <div class="meta">Reddoons</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card clip-sm">
+          <div class="thumb-video">
+            <video controls preload="metadata">
+              <source src="Woocified Re-edit.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Concept Intro for Woocified</h3>
+            <div class="meta">Woocified</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials" id="testimonials">
+  <div class="wrap">
+    <div class="section-head"><div class="sq"></div><h2>What Clients Say</h2></div>
+    <div class="quote-row">
+      <div class="quote-wrap">
+        <div class="quote clip-sm">
+          <p>"Blaze has been a fantastic editor and easy to work with."</p>
+          <span>— Eyrie</span>
+        </div>
+      </div>
+      <div class="quote-wrap">
+        <div class="quote clip-sm">
+          <p>"w VID icl this is soo good!"</p>
+          <span>— hiagain</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2 class="footer-heading">Ready to work together?</h2>
+    <div class="footer-row">
+      <div class="brand-inner">
+        <img src="VFXBlaze1.png" alt="BlazeVFX logo">
+      </div>
+      <a class="cta" href="https://x.com/Blaze_VFX_" target="_blank" rel="noopener">Work With Me!</a>
+    </div>
+    <div class="links">
+      <a class="icon-btn" href="https://x.com/Blaze_VFX_" target="_blank" rel="noopener" aria-label="BlazeVFX on X">
+        <img src="X_logo_2023_(white).png" alt="X logo">
+      </a>
+      <button class="icon-btn" id="copyEmailBtn" type="button" aria-label="Copy email address">
+        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <path d="M3 7l9 6 9-6"></path>
+        </svg>
+      </button>
+      <span class="copy-toast" id="copyToast">Email copied!</span>
+    </div>
+    <div class="fine">© 2026 BlazeVFX. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lenis/dist/lenis.min.js"></script>
+<script>
+  document.querySelectorAll('[data-embed="youtube"]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var id = el.getAttribute('data-id');
+      var iframe = document.createElement('iframe');
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.loading = 'lazy';
+      iframe.allowFullscreen = true;
+      iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      el.innerHTML = '';
+      el.appendChild(iframe);
+    }, {once:true});
+  });
+
+  document.getElementById('copyEmailBtn').addEventListener('click', function(){
+    navigator.clipboard.writeText('technicallyblaze@gmail.com').then(function(){
+      var toast = document.getElementById('copyToast');
+      toast.classList.add('show');
+      setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+    });
+  });
+
+  var lenis = new Lenis({
+    duration: 1.4,
+    easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }
+  });
+  function raf(time){
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  var navLinks = document.querySelectorAll('.side-nav-item');
+  var navSections = document.querySelectorAll('#hero, #proof, #work, #testimonials, #contact');
+  var sectionObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting){
+        var id = entry.target.getAttribute('id');
+        navLinks.forEach(function(link){
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, {rootMargin:'-45% 0px -45% 0px'});
+  navSections.forEach(function(section){ sectionObserver.observe(section); });
+
+  navLinks.forEach(function(link){
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      var target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      var offset = target.offsetHeight <= window.innerHeight
+        ? -(window.innerHeight - target.offsetHeight) / 2
+        : 0;
+      lenis.scrollTo(target, {offset: offset});
+    });
+  });
+</script>
